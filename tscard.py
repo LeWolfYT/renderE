@@ -28,26 +28,34 @@ ASPECT_RATIO_CHANGE = False
 
 SDI_URL = "" #emulated sdi path
 
-queue = []
+mpegurl = ""
+mpeg_ready = th.Event()
+mpeg_play = th.Event()
+
 looping = False
 
 def queueMovie(movieFile):
-    testp = os.path.join(os.environ["RENDEREROOT"], "net", movieFile+".mpg")
+    renderElog("tscard: queueMovie", movieFile)
+    global mpegurl, mpeg_handler
+    #testp = os.path.join(os.environ["RENDEREROOT"], "net", movieFile+".mpg")
+    testp = "net"+ movieFile+".mpg"
     if os.path.exists(movieFile+".mpg"):
         rpath = movieFile+".mpg"
     elif os.path.exists(testp):
         rpath = testp
     else:
+        renderElog("tscard: no movie found for", movieFile, testp)
         return
     
-    queue.append(rpath)
+    mpegurl = rpath
+    renderElog("tscard: creating mpeg handler")
+    mpeg_handler = Handler(mpegurl, False, True)
 
 def setMovieLooping(val):
     global looping
     looping = val
 
-
-def pipe_stream(aqueue, volval, vsptsval, vsperfval):
+def pipe_stream(aqueue, volv, vsptsv, vsperfv):
     print("pipe stream")
     samples = bytearray()
     required_frames = yield b""
@@ -63,18 +71,18 @@ def pipe_stream(aqueue, volval, vsptsval, vsperfval):
             if not done and ap[0] != 0:
                 done = True
                 print("done")
-                vsptsval.value = float(ap[0])
-                vsperfval.value = time.perf_counter()
+                vsptsv.value = float(ap[0])
+                vsperfv.value = time.perf_counter()
             volled = ap[1] #aop.mul(ap[1], 2, self.vol)
             samples.extend(volled)
-        required_frames = yield aop.mul(samples[:required_bytes], 2, volval.value)
+        required_frames = yield aop.mul(samples[:required_bytes], 2, volv.value)
         samples = samples[required_bytes:]
-    
-def pb_jams(aqueue, volval, vsptsval, vsperfval):
+
+def pb_jams(aqueue, volv, vsptsv, vsperfv):
     print("i'm pb jams")
     def make_pbj():
         with ma.PlaybackDevice(output_format=ma.SampleFormat.SIGNED16, nchannels=2, sample_rate=48000) as dev:
-            stream = pipe_stream(aqueue, volval, vsptsval, vsperfval)
+            stream = pipe_stream(aqueue, volv, vsptsv, vsperfv)
             next(stream)
             dev.start(stream)
             while True:
@@ -82,13 +90,17 @@ def pb_jams(aqueue, volval, vsptsval, vsperfval):
     th.Thread(target=make_pbj).start()
     win = tk.Tk()
     win.title("renderE stream audio")
-    label = tk.Label(win, text="Record this window for stream audio in OBS.\nThank you for using renderE!", font=("", 18))
+    label = tk.Label(win, text="On some operating systems, you must\nrecord this window for stream audio in OBS.\nThank you for using renderE!", font=("", 18))
     label.pack()
     win.mainloop()
+
 
 def pg_jams():
     print("i'm pg jams")
 
+def set_volume(self, volume):
+    global volval
+    volval = volume
 class TSStream:
     def __init__(self, url):
         print("opening")
@@ -108,6 +120,8 @@ class TSStream:
         
         self.astream = None
         self.aparams = ()
+        
+        self.close = False
     
     def thread_runner(self):
         print("TR")
@@ -151,10 +165,12 @@ class TSStream:
                     self.audio.append(
                         (frame.pts*frame.time_base, rf.to_ndarray().tobytes())
                     )
+            if self.close:
+                break
         
         print("decode end")
 class Handler():
-    def __init__(self, url):
+    def __init__(self, url, enabled=True, mpeg=False):
         self.ts = TSStream(url)
         
         self.ppts = 0
@@ -163,13 +179,28 @@ class Handler():
         
         self.frame = None
         self.vol = 1
-        self.volval = mp.Value("d", 1.0)
-        tth = th.Thread(target=self.ts.thread_runner).start()
-        th.Thread(target=self.runner).start()
+        
+        
+        self.mpeg = mpeg
+        self.enabled = enabled
+        self.stop = False
+        
+        self.tth = th.Thread(target=self.ts.thread_runner)
+        self.tth.start()
+        self.rt = th.Thread(target=self.runner)
+        self.rt.start()
+        
+        
+    
+    def enable(self):
+        self.enabled = True
+    
+    def disable(self):
+        self.enabled = False
     
     def set_volume(self, volume):
+        global volval
         self.vol = volume
-        self.volval.value = self.vol
     
     
     def runner(self):
@@ -210,32 +241,14 @@ class Handler():
         #         samples = samples[required_bytes:]
         
         self.ts.ready.wait()
+        mpeg_ready.set()
+        if self.mpeg:
+            mpeg_play.wait()
         if self.ts.has_audio and not DISABLE_AUDIO:
             print("ts has audio")
-            aqueue = mp.Pipe(False)
-            
-            vsptsval = mp.Value("d", 0.0)
-            vsperfval = mp.Value("d", 0.0)
-            args = (aqueue[0], self.volval, vsptsval, vsperfval)
-            print("arrgs", args)
-            p = mp.Process(target=pb_jams, args=args, daemon=True)
-            p.start()
-            
-            
-            def auding():
-                cl = pg.Clock()
-                while True:
-                    if len(ts.audio) > 0:
-                        #print("putting an audio")
-                        alen = len(ts.audio)
-                        adata = []
-                        for i in range(alen):
-                            adata.append(ts.audio.pop(0))
-                        #print("putting", tsa)
-                        aqueue[1].send(adata)
-                    cl.tick_busy_loop(30)
-            th.Thread(target=auding).start()
             while True:
+                if self.stop:
+                    break
                 self.size = self.ts.size
                 if vsperfval.value != 0:
                     cpts = vsptsval.value + (time.perf_counter()-vsperfval.value)
@@ -245,12 +258,12 @@ class Handler():
                             self.frame = frr[1]
                             ts.prune = frr[0]-1
                 clock.tick_busy_loop(30)
-                if not p.is_alive():
-                    print("WHAT HAPPENED TO PB JAMS?", p.exitcode)
         else:
             vsperf = 0
             vspts = 0
             while True:
+                if self.stop:
+                    break
                 self.size = self.ts.size
                 if ts.frames:
                     if vsperf == 0:
@@ -295,7 +308,65 @@ class Handler():
         #     #     cpts += Fraction(1, 30)
             
         #     clock.tick_busy_loop(30)
+    def close(self):
+        self.ts.close = True
 
+sdi_handler : Handler = None
+mpeg_handler : Handler = None
+
+def entry():
+    global aqueue, vsperfval, vsptsval, volval, vol, args, p
+    aqueue = mp.Pipe(False)
+
+    vsptsval = mp.Value("d", 0.0)
+    vsperfval = mp.Value("d", 0.0)
+    volval = mp.Value("d", 1.0)
+    vol = 1
+    args = (aqueue[0], volval, vsptsval, vsperfval)
+    print("arrgs", args)
+    p = mp.Process(target=pb_jams, args=args, daemon=True)
+    p.start()
+
+def audhandle():
+    cl = pg.Clock()
+    while True:
+        for input in [sdi_handler, mpeg_handler]:
+            if input is None:
+                continue
+            ts = input.ts
+            if input.enabled:
+                if len(ts.audio) > 0:
+                    #print("putting an audio")
+                    alen = len(ts.audio)
+                    adata = []
+                    for i in range(alen):
+                        adata.append(ts.audio.pop(0))
+                    #print("putting", tsa)
+                    aqueue[1].send(adata)
+            else:
+                ts.audio = []
+        cl.tick_busy_loop(30)
+th.Thread(target=audhandle).start()
+
+def setSource(source):
+    renderElog("tscard: source set!", source)
+    vsptsval.value = 0
+    vsperfval.value = time.perf_counter()
+    if source == INPUT_NET_SDI:
+        mpeg_handler.disable()
+        sdi_handler.enable()
+    elif source == INPUT_MPEGSPOOL:
+        sdi_handler.disable()
+        mpeg_handler.enable()
+        mpeg_play.set()
+    else:
+        sdi_handler.disable()
+        mpeg_handler.disable()
+
+def flushMovies():
+    renderElog("tscard: flushMovies")
+    if mpeg_handler is not None:
+        mpeg_handler.close()
 
 if __name__ == "__main__":
     import sys

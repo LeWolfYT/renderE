@@ -15,6 +15,7 @@ rct = 0
 rctb = 0
 rctf = 0
 import time as t
+import tscard
 def actuallyRunAQueuedCommand(cmd):
     global rct, rctb, rctf
     print(f"processing command: {type(cmd).__name__}")
@@ -136,6 +137,8 @@ def actuallyRunAQueuedCommand(cmd):
             rg.runrscfunction(cmd.fileName.replace("\t", "\\t"))
         except:
             pass
+    elif type(cmd) in (SelectInputSource, SelectInputSourceCmd):
+        tscard.setSource(cmd.src)
     print(f"queued command has been processed! new queue length: {len(rg.queuedcommands)}")
 
 def queueCommand(cmd, time=0, frameOffset=0, estimatedCmd=0):

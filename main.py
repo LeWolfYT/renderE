@@ -3,6 +3,7 @@ if __name__ != "__main__":
     print("ggwp")
     import tscard
 else:
+    sys.setswitchinterval(0.002)
     print("Adding patches...")
     import patches
     renderElog("Loading renderE...")
@@ -62,6 +63,7 @@ else:
     import argparse
     renderElog("Importing tscard...")
     import tscard
+    tscard.entry()
     
     renderElog("Imports done!")
 
@@ -444,335 +446,38 @@ else:
         c = Clipper(gr)
         c.clip(Clipper.CP_TOP, 480, scroll)
         
-        cr = CompositeRenderable()
-        r,g,b,a = ru.rgbaConvert(212,212,50)
+        
         ff = TTFont('/rsrc/fonts/Interstate-Bold', 24, t=50)
+        r,g,b,a = ru.rgbaConvert(212,212,50)
         tt = Text(ff, "WINNERS DON'T USE DRUGS")
         tt.setPosition(50, 50)
         tt.setColor(r,g,b,a)
-        cr.addItem(tt)
-        tt = Text(ff, "i can feel teh epic duck power")
-        tt.setPosition(100, 75)
-        tt.setColor(r,g,b,a)
-        cr.addItem(tt)
-        p.addItem(cr)
+        p.addItem(tt)
         
-        es = EffectSequencer(cr, repeat=1)
-        es.addEffect(Clipper(None, 10, 10, 10, 10), 1)
-        p.addItem(es)
+        tt2 = Text(ff, "Winners Don't Use Drugs")
+        tt2.setPosition(50, 20)
+        tt2.setColor(r,g,b,a)
+        p.addItem(tt2)
         
-        gr = Box()
-        gr.setSize(*cr.size())
-        gr.setColor(1, 0, 0, 0.5)
-        gr.setPosition(50, 50)
-        p.addItem(gr)
-            
-        #new test pattern
-        
-        back = Box()
-        back.setSize(250, 250)
-        back.setColor(1, 0, 0, 1)
-        back.setPosition(50, 100)
-        p.addItem(back)
-        
-        ###
-        l2cr = CompositeRenderable()
-        mid1 = Box()
-        mid1.setColor(0, 1, 1, 1)
-        mid1.setSize(225, 225)
-        mid1.setPosition(25, 25)
-        Clipper(mid1, 0, 25, 0, 0)
-        mid2 = Box()
-        mid2.setColor(1, 1, 0, 0.5)
-        mid2.setSize(225, 225)
-        mid2.setPosition(0, 0)
-        Clipper(mid2, 0, 0, 0, 25)
-        l2cr.addItem(mid1)
-        l2cr.addItem(mid2)
-        l2cr.setPosition(50, 100)
-        Clipper(l2cr, 25, 0, 25, 0)
-        p.addItem(l2cr)
-        ###
-        
-        blue_template = Box()
-        blue_template.setColor(0, 0, 1, 0.5)
-        blue_template.setSize(150, 150)
-        blue_template.setPosition(100, 150)
-        p.addItem(blue_template)
-        
-        blue_template = Box()
-        blue_template.setColor(0, 0, 1, 0.25)
-        blue_template.setSize(175, 175)
-        blue_template.setPosition(75, 125)
-        p.addItem(blue_template)
-        
-        ######
-        l3_cont = CompositeRenderable()
-        l3_cont.setPosition(50, 100)
-        l3cr = CompositeRenderable()
-        l3cr.setPosition(25, 25)
-        blue = Box()
-        blue.setColor(0, 0, 1, 1)
-        blue.setSize(175, 175)
-        blue.setPosition(0, 0)
-        Clipper(l3cr, 25, 0, 0, 25)
-        l3cr.addItem(blue)
-        
-        fourth = CompositeRenderable()
-        fourth.setPosition(25, 25)
-        red = Box()
-        red.setSize(150, 150)
-        red.setPosition(0, 0)
-        red.setColor(1, 0, 0, 1)
-        Clipper(red, 75, 0, 0, 0)
-        
-        fourth.addItem(red)
-        l3cr.addItem(fourth)
-        
-        l3_cont.addItem(l3cr)
-        p.addItem(l3_cont)
-        ######
-        
-        ###
-        l2cr = CompositeRenderable()
-        mid1 = Box()
-        mid1.setColor(0, 1, 1, 1)
-        mid1.setSize(225, 225)
-        mid1.setPosition(25, 25)
-        Clipper(mid1, 0, 25, 0, 0)
-        mid2 = Box()
-        mid2.setColor(1, 1, 0, 0.5)
-        mid2.setSize(225, 225)
-        mid2.setPosition(0, 0)
-        Clipper(mid2, 0, 0, 0, 25)
-        l2cr.addItem(mid1)
-        l2cr.addItem(mid2)
-        l2cr.setPosition(450, 100)
-        Clipper(l2cr, 25, 0, 25, 0)
-        p.addItem(l2cr)
-        Clipper(l2cr).clip(Clipper.CP_TOP, 240)
-        ###
-        
-        ######
-        l3_cont = CompositeRenderable()
-        l3_cont.setPosition(450, 100)
-        l3cr = CompositeRenderable()
-        l3cr.setPosition(25, 25)
-        blue = Box()
-        blue.setColor(0, 0, 1, 1)
-        blue.setSize(150, 150)
-        l3cr.addItem(blue)
-        Clipper(blue).clip(Clipper.CP_TOP, 240)
-        
-        blue = Box()
-        blue.setColor(0, 0, 1, 1)
-        blue.setSize(150, 150)
-        blue.setPosition(50, 0)
-        l3cr.addItem(blue)
-        Clipper(blue).clip(Clipper.CP_TOP, 240)
-        l3_cont.addItem(l3cr)
-        p.addItem(l3_cont)
-        ######
-        
-        ic = Icon("/media/icons/medium/Ts")
-        ic.setPosition(300, 300)
-        ic.setColor(1, 1, 1, 1)
-        p.addItem(ic)
-        ic = Icon("/media/icons/medium/Ts")
-        ic.setPosition(350, 300)
-        ic.setColor(1, 1, 1, 0.5)
-        p.addItem(ic)
-        
-        #c = Clipper(testCR)
-        #c.clip(Clipper.CP_TOP, 480, scroll)
-        
-        c = Clipper(gr)
-        c.clip(Clipper.CP_TOP, 480, scroll)
-        
-        # es = EffectSequencer(testCR, repeat=1)
-        # es.addEffect(Clipper(None, 10, 10, 10, 10), 1)
-        # p.addItem(es)
-        
-        r,g,b,a = renderUtil.rgbaConvert(20, 20, 20)
-        darkLayer2 = Box()
-        darkLayer2.setColor(r,g,b,.1)
-        darkLayer2.setSize(620, 263)
-        darkLayer2.setPosition(50, 117)
-        p.addItem(darkLayer2)
-        
-        topBarPos = ( 50, 401 )
-
-        #logo = TIFF_Image(twc.findRsrc('/logos/TWC-LogoBlack', 'tif'))
-        logo = TIFF_Image(twc.findRsrc('/logos/TWC-LogoBlack', 'tif'))
-        logo.setPosition( *topBarPos )
-        topBarProds = CompositeRenderable()
-        topBarProds.addItem(logo)
-        p.addItem(topBarProds)
-        es = EffectSequencer(topBarProds, repeat=1)
-        es.addEffect(Clipper(None, topBarPos[0], 0, 0, 401), 1)
-        p.addItem(es)
-        
-        headlineFont = TTFont ('/rsrc/fonts/AkkoPro-Light', 25, shadow=1, sr=0.039, sg=0.039, sb=0.039, sa=0.5, sx=1, sy=1, t=-10)
-        headlinesCR = CompositeRenderable()
-        hl = "Test Headline"
-        headline = Text(headlineFont, hl)
-        r,g,b,a = renderUtil.rgbaConvert(235, 235, 235)
-        headline.setColor(r,g,b,a)
-        headline.setPosition(60, 356)
-        headlinesCR.addItem(headline)
-        es = EffectSequencer(headline, repeat=0)
-        es.addEffect(NullEffect(None), 120 - 16)
-        es.addEffect(Slider(None, 0, 2), 16)
-        p.addItem(es)
-        
-        nhl = "Next Headline"
-        nextHeadline = Text(headlineFont, nhl)
-        nextHeadline.setPosition(headline.position()[0], headline.position()[1] - 32)
-        nextHeadline.setColor(r,g,b,a)
-        headlinesCR.addItem(nextHeadline)
-
-        es = EffectSequencer(nextHeadline, repeat = 0)
-        es.addEffect(NullEffect(None), 120 - 16)
-        es.addEffect(Slider(None, 0, 2), 16)
-        p.addItem(es)
-        
-        p.addItem(headlinesCR)
-        tt = Text(ff, repr(headlinesCR.bounds()))
-        tt.setPosition(200, 400)
+        w, h = tt.size()
+        tt = Text(ff, repr((round(w), round(h))))
+        tt.setPosition(450, 50)
         tt.setColor(r,g,b,a)
         p.addItem(tt)
         
-        b = Box()
-        b.setColor(0, 1, 0, 0.5)
-        b.setSize(*headlinesCR.size())
-        b.setPosition(60, 356)
-        p.addItem(b)
+        w, h = tt2.size()
+        tt2 = Text(ff, repr(((round(w), round(h)))))
+        tt2.setPosition(450, 20)
+        tt2.setColor(r,g,b,a)
+        p.addItem(tt2)
         
-        es = EffectSequencer(headlinesCR, repeat=1)
-        es.addEffect(Clipper(None, 0, 0, 0, (headlinesCR.size()[1] - 32) + ((32 - headline.size()[1]) / 2.0)), 1)
-        p.addItem(es)
         
-        def clipCR(cr, clipLeft=-2, clipRight=0, clipTop=0, clipBottom=0):
-            es = EffectSequencer(cr, repeat=1)
-            es.addEffect(Clipper(None, clipLeft, clipRight, clipTop, clipBottom), 1)
-            p.addItem(es)
         
-        def slideOn(txt, timeOn):
-            if timeOn != None:
-                waitFrames = (timeOn - 3)
-                es = EffectSequencer(txt, repeat=1)
-                es.addEffect(SetPosition(None, txt.position()[0], txt.position()[1]), 2)
-                if waitFrames > 0:
-                    # Do we need to wait for a certain frame to begin animation?
-                    es.addEffect(NullEffect(None), timeOn - 3)
-                es.addEffect(Slider(None, 10, 0), 10)
-                es.addEffect(NullEffect(None), 120 - 2 + 3 - 10)
-                p.addItem(es)
-
-                timeOn += 2
-
-                Fader(txt, 0, 0, 1)
-                es = EffectSequencer(txt, repeat=1)
-                if waitFrames > 0:
-                    es.addEffect(NullEffect(None), timeOn - 2)
-                es.addEffect(Fader(None, 0, 1, 10), 10)
-                es.addEffect(NullEffect(None), 120 - 2 - 10)
-                p.addItem(es)
-            else:
-                #es = EffectSequencer(txt, repeat=1)
-                #es.addEffect(SetPosition(None, txt.position()[0] + 100, txt.position()[1]), 2)
-                #es.addEffect(NullEffect(None), <%-prod.getDuration()%> - 1)
-                #p.addItem(es)
-
-                es = EffectSequencer(txt, repeat=1)
-                es.addEffect(Fader(None, 1, 1, 1), 1)
-                es.addEffect(SetPosition(None, txt.position()[0] + 100, txt.position()[1]), 1)
-                es.addEffect(NullEffect(None), 120 - 2)
-                p.addItem(es)
-
-        def slideOff(txt, timeOff):
-            es = EffectSequencer(txt, repeat=1)
-            es.addEffect(NullEffect(None), timeOff - 2)
-            es.addEffect(SetPosition(None, txt.position()[0] + 100, txt.position()[1]), 1) 
-            es.addEffect(Slider(None, 10, 0), 120 - timeOff + 1)
-            p.addItem(es)
-
-            timeOff -=2
-
-            #Fader(txt, 0, 0, 1)
-            es = EffectSequencer(txt, repeat=1)
-            es.addEffect(NullEffect(None), timeOff - 1)
-            es.addEffect(Fader(None, 1, 0, 10), 10)
-            es.addEffect(NullEffect(None), 120 - timeOff + 1 - 10)
-            #es.addEffect(Fader(None, 0, 1, 1), 1)
-            p.addItem(es)
-        
-        def makeField(crList, xpos, font=None, txtTop=None, tTimeIn=None, tTimeOut=None,
-                txtBottom=None, bTimeIn=None, bTimeOut=None, other=None, oTimeIn=None, 
-                oTimeOut=None, yOther=None, alpha=None):
-            # Consider splitting this up - 14 parameters is quite a few, and this
-            # function definitely has more than one responsibility
-            newCR = CompositeRenderable()
-            
-            r,g,b,a = renderUtil.rgbaConvert(235, 235, 235)
-            
-            if txtTop is not None:    
-                txtTop = Text(font, txtTop)
-                txtTop.setPosition(0, 55)
-                txtTop.setColor(r, g, b, a)
-                newCR.addItem(txtTop)
-                
-            if txtBottom is not None:
-                txtBottom = Text(font, txtBottom)
-                txtBottom.setPosition(0, 38)
-                if alpha is None:
-                    a = 1.0
-                else:
-                    a = alpha
-                txtBottom.setColor(r,g,b,a)
-                newCR.addItem(txtBottom)
-                
-            if other is not None:
-                other.setPosition(0, yOther)
-                newCR.addItem(other)
-            
-            newCR.setPosition(xpos, 0)
-            if True:
-                if txtTop is not None:
-                    txtTop.setPosition(txtTop.position()[0] - 100, txtTop.position()[1])
-                    #slideFX(txtTop, tTimeIn, tTimeOut)
-                    slideOn(txtTop, tTimeIn)
-                    if tTimeOut is not None:
-                        slideOff(txtTop, tTimeOut)
-                
-                if txtBottom is not None:
-                    txtBottom.setPosition(txtBottom.position()[0] - 100, txtBottom.position()[1])
-                    #slideFX(txtBottom, bTimeIn, bTimeOut)
-                    slideOn(txtBottom, bTimeIn)
-                    if bTimeOut is not None:
-                        slideOff(txtBottom, bTimeOut)
-
-                if other is not None:
-                    other.setPosition(other.position()[0] - 100, other.position()[1])
-                    #slideFX(other, oTimeIn, oTimeOut)
-                    slideOn(other, oTimeIn)
-                    slideOff(other, oTimeOut)
-
-            clipCR(newCR)
-            crList.append(newCR)
-        
-        fieldList = []
-        tempFont = TTFont('/rsrc/fonts/AkkoPro-Light', 44, shadow=1, sr=0.039, sg=0.039, sb=0.039, sa=0.5, sx=1, sy=1)
-        makeField(fieldList, 289, tempFont, None, None, None, "420" + u'\xb0', 19, 290)
-        
-        while len(fieldList) > 0:
-            p.addItem(fieldList.pop())
-
         RenderControl.createNamedLayer("Foreground2", 10)
         RenderControl.setLayer("Foreground2", l, 0, 0)
 
-    #producttest()
-    #RenderControl.queueCommand(ActivateLayerCmd("Foreground2"), 0)
+    producttest()
+    RenderControl.queueCommand(ActivateLayerCmd("Foreground2"), 0)
 
     if VERBOSE:
         renderElog("Generating debug images...")
@@ -1023,7 +728,7 @@ else:
     out vec4 finalColor;
 
     void main() {
-        vec2 pos = gl_FragCoord.xy / vec2(renderw, renderh) * vec2(720, 480);
+        vec2 pos = gl_FragCoord.xy / vec2(renderw, renderh) * vec2(""" + str(screensize[0]) + """, """ + str(screensize[1]) + """);
 
         if (((
             (pos.x < xx) ||
@@ -1719,7 +1424,7 @@ else:
             
             if activedrawlayer[5]:
                 if (item.timer >= total_time) and (total_time > 0):
-                    renderElog("layer reset:", activedrawlayer[0], total_time)
+                    #renderElog("layer reset:", activedrawlayer[0], total_time)
                     item.timer = 0
                     for p in item.pages:
                         for it in p[0]._elements:
@@ -2029,7 +1734,7 @@ else:
     if VERBOSE:
         renderElog("Playman initialized!...")
 
-    vimg = rl.gen_image_checked(*screensize, 40, 40, rl.BLACK, rl.WHITE)
+    vimg = rl.gen_image_checked(*screensize, 8, 8, rl.BLACK, rl.WHITE)
     vtex = rl.load_texture_from_image(vimg)
 
     vl = Layer()
@@ -2052,6 +1757,7 @@ else:
     if sdi:
         renderElog("Waiting for SDI...")
         sdih = tscard.Handler(tscard.SDI_URL)
+        tscard.sdi_handler = sdih
 
     if twc.personality == "WxScan":
         if VERBOSE:
@@ -2093,6 +1799,7 @@ else:
     SELECT_ENABLE = False
     if VERBOSE:
         renderElog("Starting main loop!")
+    mpegtex = None
     while not rl.window_should_close():
         ft = 0
         pmbl.idle()
@@ -2102,11 +1809,24 @@ else:
             if not vidtex and sdih.size != (0, 0):
                 timg = rl.gen_image_color(*sdih.size, rl.BLACK)
                 vidtex = rl.load_texture_from_image(timg)
+                rl.unload_image(timg)
                 print("vidtex")
             
-            if sdih.frame and vidtex:
+            if sdih.frame and vidtex and sdih.enable:
                 sdif = rl.ffi.new("char []", sdih.frame)
                 rl.update_texture(vidtex, sdif)
+        if tscard.mpeg_handler:
+            if not mpegtex and tscard.mpeg_handler.size != (0, 0):
+                timg = rl.gen_image_color(*tscard.mpeg_handler.size, rl.BLACK)
+                mpegtex = rl.load_texture_from_image(timg)
+                rl.unload_image(timg)
+                print("mpegtex")
+            
+            if tscard.mpeg_handler.frame and mpegtex and sdih.enable:
+                sdif = rl.ffi.new("char []", tscard.mpeg_handler.frame)
+                rl.update_texture(vidtex, sdif)
+        elif mpegtex is not None:
+            rl.unload_texture(mpegtex)
         audio_chans = []
         audio_mixes = []
         audio_vols = []
