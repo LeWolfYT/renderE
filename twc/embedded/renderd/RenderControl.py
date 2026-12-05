@@ -136,10 +136,10 @@ def actuallyRunAQueuedCommand(cmd):
             rg.runrscfunction(cmd.fileName.replace("\t", "\\t"))
         except:
             pass
-    print(f"queued command has been processed! new queue length: {len(rg.queuedcommands)}")
+    print(f"queued command has been processed! approximate new queue length: {rg.queuedcommands.qsize()}")
 
 def queueCommand(cmd, time=0, frameOffset=0, estimatedCmd=0):
-    rg.queuedcommands.append([cmd, time, frameOffset, estimatedCmd])
+    rg.queuedcommands.put_nowait([cmd, time, frameOffset, estimatedCmd])
 
 
 def createNamedLayer(name, depth, repeat=0, autoDestroy=1, time=0, frameOffset=0):

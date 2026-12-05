@@ -1398,11 +1398,11 @@ else:
             rl.draw_model_ex(plane, rl.Vector3(-xxw, -yyw, 0), rl.Vector3(0, 0, 0), 0, rl.Vector3(1, 1, 1), col)
 
     class DummyQuad():
-        def __init__(self, x, y, w, h, effects=[], visible=True, seq_start_after=False, added=False, clipping_override=None):
+        def __init__(self, x, y, w, h, effects=[], visible=True, seq_start_after=False, added=False, clipping_override=None, col=(1, 1, 1, 1)):
             self._position = (x, y)
             self._size = (w, h)
             self.effects = effects
-            self._color = (1, 1, 1, 1)
+            self._color = col
             self.visible = visible
             self.seq_start_after = seq_start_after
             self.added = added
@@ -1491,9 +1491,9 @@ else:
         yyw = (-qy)
         mat = rl.matrix_multiply(mat, rl.matrix_translate(-xxx, -yyy, 0))
         
-        # if drawlevel == 0:
-        #     xxw -= activedrawlayer[6]
-        #     yyw -= activedrawlayer[7]
+        if drawlevel == 0:
+            xxw -= activedrawlayer[6]
+            yyw -= activedrawlayer[7]
         mat = rl.matrix_multiply(mat, rl.matrix_translate(-xxw, -yyw, 0))
         
         pts = []
@@ -1719,7 +1719,7 @@ else:
             
             if activedrawlayer[5]:
                 if (item.timer >= total_time) and (total_time > 0):
-                    renderElog("layer reset:", activedrawlayer[0], total_time)
+                    #renderElog("layer reset:", activedrawlayer[0], total_time)
                     item.timer = 0
                     for p in item.pages:
                         for it in p[0]._elements:
@@ -1844,7 +1844,7 @@ else:
                     item.rtex = None
                     item.process()
             if item.rtex is None:
-                rg.text_queue.append(item)
+                rg.text_queue.put_nowait(item)
         elif isinstance(item, RichText):
             for i in item.items:
                 draw_item(i, {"off": item._position})
@@ -1956,7 +1956,7 @@ else:
                 #rl.rl_set_blend_mode(rl.BlendMode.BLEND_ALPHA_PREMULTIPLY)
                 b = item.bounds()
                 clo = None if not type(item) is ScrollingCompositeRenderable else (*item._position, *item.bbox)
-                draw_quad(DummyQuad(0, 0, *screensize, effects=item.effects, visible=item.visible, added=item.added), item.ftex.texture, se=True, premult=True, clipoverride=clo, crb=b, crxy=(xx2p, yy2p))
+                draw_quad(DummyQuad(0, 0, *screensize, effects=item.effects, visible=item.visible, added=item.added, col=item._color), item.ftex.texture, se=True, premult=True, clipoverride=clo, crb=b, crxy=(xx2p, yy2p))
                 rl.rl_set_blend_mode(rl.BlendMode.BLEND_ALPHA)
             else:
                 #rl.rl_set_blend_mode(rl.BlendMode.BLEND_ALPHA_PREMULTIPLY)
@@ -1969,7 +1969,7 @@ else:
                 drawlevel += 1
                 b = item.bounds()
                 clo = None
-                draw_quad(DummyQuad(0, 0, *screensize, effects=item.effects, visible=item.visible, added=item.added), item.ftex.texture, se=True, premult=True, clipoverride=clo, crb=b, crxy=(xx2p, yy2p))
+                draw_quad(DummyQuad(0, 0, *screensize, effects=item.effects, visible=item.visible, added=item.added, col=item._color), item.ftex.texture, se=True, premult=True, clipoverride=clo, crb=b, crxy=(xx2p, yy2p))
                 drawlevel -= 1
                 rl.end_mode_3d()
                 mode_3d_tracker -= 1
@@ -2113,21 +2113,28 @@ else:
         remove = []
         
         
-        for i, cmdlist in enumerate(rg.queuedcommands):
+        while True:
+            try:
+                cmdlist = rg.queuedcommands.get_nowait()
+            except:
+                break
             cmd, tm, fo, estimated = cmdlist
             #if time.time() > (tm+fo/30):
             if time.time() + RenderControl.rctf/30 >= tm+fo/30:
                 print("runcmd", tm, fo, estimated, type(cmd).__name__)
                 RenderControl.actuallyRunAQueuedCommand(cmd)
                 remove.append(cmdlist)
-        #RenderControl.rctf += 1
-        for i in remove:
-            rg.queuedcommands.remove(i)
+        #RenderControl.rctf += 1=
+        
         sortedLayers = sorted(rg.layers, key=lambda layer: layer[4])
         ee += 1
         rl.begin_drawing()
         #let's look at the text queue
-        for item in rg.text_queue:
+        while True:
+            try:
+                item = rg.text_queue.get_nowait()
+            except:
+                break
             if item.rtex is not None:
                 continue
             ccol = tuple([round(c*255) for c in item._color])
@@ -2174,8 +2181,7 @@ else:
             #rl.export_image(im, "imm.png")
             #renderElog(rtw, rth, x_min, y_min, x_max, y_max, item.s, ctg)
             #exit()
-            
-        rg.text_queue.clear()
+        
         
         #end text queue
         rl.clear_background(rl.BLANK)
@@ -2263,7 +2269,7 @@ else:
                 lines = lines[-12:]
             rl.draw_fps(10, 10)
             rl.draw_text(f"StarID: {starid} Personality {twc.personality}", 10, 40, 20, rl.WHITE)
-            rl.draw_text(f"Audio Playing: {len(audio_chans)} QC {len(rg.queuedcommands)}", 10, 70, 20, rl.WHITE)
+            rl.draw_text(f"Audio Playing: {len(audio_chans)} apx. QC {rg.queuedcommands.qsize()}", 10, 70, 20, rl.WHITE)
             vlist = '\n'.join([str(round(vol*100))+'%\n' for vol in audio_finalvols])
             rl.draw_text(layer_list, 10, 100, 10, rl.WHITE)
             #sorry box thing, but your service is no longer needed. you will remain here in our memory-leaking hearts
@@ -2284,9 +2290,12 @@ else:
             except:
                 break
         rl.end_drawing()
-        for i in rg.unloadqueue:
+        while True:
+            try:
+                i = rg.unloadqueue.get_nowait()
+            except:
+                break
             unload_tree(i)
-        rg.unloadqueue = []
         
         if rl.is_key_pressed(rl.KeyboardKey.KEY_D):
             DEBUG = not DEBUG

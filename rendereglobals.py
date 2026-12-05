@@ -3,6 +3,8 @@ import pygame as pg
 import os
 import json
 import sys
+from queue import Queue
+        
 from pathlib import PurePath
 
 def newjoin(*args):
@@ -26,8 +28,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 zzz = 10
 
 layers = []
-queuedcommands = []
-unloadqueue = []
+queuedcommands = Queue()
+unloadqueue = Queue()
 datastore = {}
 configs = {}
 sessiondata = [{}, {}]
@@ -37,7 +39,7 @@ runrscfunction = None
 newaccess = None
 newstat = None
 newexists = None
-text_queue = []
+text_queue = Queue()
 import builtins
 builtins.__dict__["rg_font_cache"] = {}
 
