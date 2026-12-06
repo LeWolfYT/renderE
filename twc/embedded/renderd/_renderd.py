@@ -100,9 +100,11 @@ def createTTFont(self, name, pointSize, shadow, sr=0.08, sg=0.08, sb=0.08, sa=1.
     self.font = freetype.Face(name)
     self.name = name
     self.font.set_char_size(64*pointSize)
+    #print(self.font.glyph.format)
     
-    matrix = freetype.Matrix(int(1 * 65536), 0, 0, int(8/9 * 65536))
-    freetype.FT_Set_Transform(self.font._FT_Face, matrix, freetype.Vector(0, 0))
+    if not rg.alt_text_scaling:
+        matrix = freetype.Matrix(int(1 * 65536), 0, 0, int(8/9 * 65536))
+        freetype.FT_Set_Transform(self.font._FT_Face, matrix, freetype.Vector(0, 0))
     
     print(dir(self.font.size))
     self.ascent = self.font.size.ascender / 64.0

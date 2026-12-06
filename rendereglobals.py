@@ -27,6 +27,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 
 zzz = 10
 
+alt_text_scaling = (sys.platform.startswith("linux"))
+
 layers = []
 queuedcommands = Queue()
 unloadqueue = Queue()

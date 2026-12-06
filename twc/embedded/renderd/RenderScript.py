@@ -169,7 +169,6 @@ from PIL import Image as Img
 import freetype
 import numpy as np
 from threading import Lock
-use_alternate_scaling = False
 char_lock = Lock()
 class Character:
     def __init__(self, font, color, char):
@@ -197,10 +196,10 @@ class Character:
             scol = font.scol
         
             alpha = Img.frombytes("L", (width, rows), bytes(bitmap.buffer))
-        if use_alternate_scaling:
-            alpha = alpha.resize((alpha.width, alpha.height//1.2))
-            self.bearing //= 1.2
-            self.bearing = int(self.bearing)
+        if rg.alt_text_scaling:
+            alpha = alpha.resize((alpha.width, round(alpha.height*8/9)))
+            self.bearing *= (8/9)
+            self.bearing = round(self.bearing)
         
         if shadow:
             mainimage = Img.new("RGB", alpha.size, color)
@@ -1555,6 +1554,7 @@ class SetVisibility(Effect):
         self.fired = False
         self.frame = 0
         self.frozen = False
+
 #thanks to cctl for being based for this one moment
 class FilterPipeline(ObjectWrapper):
     """ A container to apply multiple subsequent filters to image data.

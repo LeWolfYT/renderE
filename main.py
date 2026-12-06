@@ -84,7 +84,15 @@ else:
     aparse.add_argument("-g", "--grateful", action="store_true", help="Signifies that you are grateful for what you already have, and that you wouldn't like any more TWC content.")
     aparse.add_argument("-bgm", "--bgmplayer", action="store_true", help="Enables a music player that shuffles all files in the \"bgm\" folder.")
     aparse.add_argument("-v", "--verbose", action="store_true", help="Adds a lot of additional logging")
+    fts = aparse.add_mutually_exclusive_group()
+    fts.add_argument("-ff", "--force-freetype-scaling", action="store_true", help="Forces usage of the FreeType font scaling. This is the default behavior on non-Linux platforms.")
+    fts.add_argument("-fp", "--force-pil-scaling", action="store_true", help="Forces usage of PIL-based font scaling. This is the default behavior on Linux.")
     args = aparse.parse_args()
+
+    if args.force_freetype_scaling:
+        rg.alt_text_scaling = False
+    elif args.force_pil_scaling:
+        rg.alt_text_scaling = True
 
     grateful = args.grateful
     VERBOSE = args.verbose
