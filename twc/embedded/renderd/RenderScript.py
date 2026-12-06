@@ -5,6 +5,7 @@
 # Compiled at: 2007-01-12 11:17:28
 
 import rendereglobals as rg
+import rtman as rt
 from . import _renderd
 import os
 
@@ -98,7 +99,7 @@ class Page(ObjectWrapper):
             #res = _renderd.Page_addItem(self, item)
             res = 1
             if type(item) in (Text, Clock):
-                rg.text_queue.append(item)
+                rg.text_queue.put_nowait(item)
             self._elements.append(item)
             return res
 
@@ -136,7 +137,7 @@ class Page(ObjectWrapper):
 
     def __del__(self, manual=False):
         for i in self._elements:
-            rg.unloadqueue.append(i)
+            rg.unloadqueue.put_nowait(i)
 
 class Font(ObjectWrapper):
 
@@ -167,36 +168,47 @@ class Font(ObjectWrapper):
 from PIL import Image as Img
 import freetype
 import numpy as np
-
+from threading import Lock
+use_alternate_scaling = False
+char_lock = Lock()
 class Character:
     def __init__(self, font, color, char):
         tfont : freetype.Face = font.font
-        tfont.load_char(char, freetype.FT_LOAD_RENDER | freetype.FT_LOAD_TARGET_LIGHT)
-        self.char = char
-    
-        slot = tfont.glyph
-        bitmap = slot.bitmap
-        width = bitmap.width
-        rows = bitmap.rows
+        with char_lock:
+            tfont.load_char(char, freetype.FT_LOAD_RENDER | freetype.FT_LOAD_TARGET_LIGHT | freetype.FT_LOAD_NO_BITMAP)
+            self.char = char
         
-        self.bearing = slot.bitmap_top
-        self.hbearing = slot.bitmap_left
-        self.advance = slot.metrics.horiAdvance / 64.0
+            slot = tfont.glyph
+            bitmap = slot.bitmap
+            width = bitmap.width
+            rows = bitmap.rows
+            
+            self.bearing = slot.bitmap_top
+            self.hbearing = slot.bitmap_left
+            self.advance = slot.metrics.horiAdvance / 64.0
+            
+            self.empty = (width == 0 or rows == 0)
+            if self.empty:
+                return
+            
+            shadow = font.shadow
+            sx = font.sx
+            sy = font.sy
+            scol = font.scol
         
-        self.empty = (width == 0 or rows == 0)
-        if self.empty:
-            return
-        
-        shadow = font.shadow
-        alpha = Img.frombytes("L", (width, rows), bytes(bitmap.buffer))
+            alpha = Img.frombytes("L", (width, rows), bytes(bitmap.buffer))
+        if use_alternate_scaling:
+            alpha = alpha.resize((alpha.width, alpha.height//1.2))
+            self.bearing //= 1.2
+            self.bearing = int(self.bearing)
         
         if shadow:
             mainimage = Img.new("RGB", alpha.size, color)
-            shadowimage = Img.new("RGB", alpha.size, tuple([round(i*255) for i in font.scol]))
+            shadowimage = Img.new("RGB", alpha.size, tuple([round(i*255) for i in scol]))
             mainimage.putalpha(alpha)
             shadowimage.putalpha(alpha)
-            pilimage = Img.new("RGBA", (alpha.size[0]+font.sx, alpha.size[1]+font.sy))
-            pilimage.paste(shadowimage, (font.sx, font.sy), shadowimage)
+            pilimage = Img.new("RGBA", (alpha.size[0]+sx, alpha.size[1]+sy))
+            pilimage.paste(shadowimage, (sx, sy), shadowimage)
             pilimage.alpha_composite(mainimage, (0, 0))
         else:
             pilimage = Img.new("RGB", alpha.size, color)
@@ -364,6 +376,7 @@ class SelectInputSource(PageCommand):
 
     def __init__(self, activeFrame, src):
         PageCommand.__init__(self, activeFrame)
+        self.src = src
 
 
 class LoadPresentation(PageCommand):
@@ -464,7 +477,8 @@ class DeactivateLayerCmd(RenderCommand):
 class SelectInputSourceCmd(RenderCommand):
 
     def __init__(self, src, activeFrame=0):
-        _renderd.createSelectInputSource(self, src, activeFrame)
+        self.src = src
+        self.activeFrame = activeFrame
         
 
 
@@ -974,10 +988,10 @@ class CompositedImage(Image):
 
     def unload(self):
         if self.rtex:
-            rg.rl.unload_render_texture(self.rtex)
+            rt.release_rt(self.rtex)
             self.rtex = None
         if self.ftex:
-            rg.rl.unload_render_texture(self.ftex)
+            rt.release_rt(self.ftex)
             self.ftex = None
 
     def bounds(self):
@@ -985,7 +999,7 @@ class CompositedImage(Image):
 
     def addItem(self, child):
         if type(child) in (Text, Clock):
-            rg.text_queue.append(child)
+            rg.text_queue.put_nowait(child)
             child.process()
         self.items.append(child)
         return
@@ -1047,16 +1061,16 @@ class CompositeRenderable(GraphicRenderable):
 
     def unload(self):
         if self.rtex:
-            rg.rl.unload_render_texture(self.rtex)
+            rt.release_rt(self.rtex)
             self.rtex = None
         if self.ftex:
-            rg.rl.unload_render_texture(self.ftex)
+            rt.release_rt(self.ftex)
             self.ftex = None
 
     def addItem(self, child):
         child.added = True
         if type(child) in (Text, Clock):
-            rg.text_queue.append(child)
+            rg.text_queue.put_nowait(child)
             child.process()
         self.items.append(child)
         self.cached_items.append((child.position(), child.size()))
@@ -1136,10 +1150,10 @@ class ScrollingCompositeRenderable(CompositeRenderable):
 
     def unload(self):
         if self.rtex:
-            rg.rl.unload_render_texture(self.rtex)
+            rt.release_rt(self.rtex)
             self.rtex = None
         if self.ftex:
-            rg.rl.unload_render_texture(self.ftex)
+            rt.release_rt(self.ftex)
             self.ftex = None
 
     def setSpeed(self, step):

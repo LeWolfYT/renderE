@@ -11,6 +11,7 @@ else:
     renderElog("Importing rendereglobals...")
     import rendereglobals as rg
     import pyray as rl
+    import rtman as rt
     renderElog("Importing receiverE...")
     import receivere
     renderElog("Importing loadhelpers...")
@@ -169,7 +170,10 @@ else:
         "Holla Holla get $",
         "R.I.P. NRi1. You will be missed.",
         "The only simulator to have allegedly won three purple hearts!",
-        "If the graphics are broken, blow into it and try again."
+        "If the graphics are broken, blow into it and try again.",
+        "Who said you needed that Thunderstorm card?",
+        "I'll bet you're not using FreeBSD.",
+        "Does not support pord temperatures."
     ]
 
     fortune = random.choice(splashes)
@@ -1852,9 +1856,9 @@ else:
             drawlevel += 1
             #print(drawlevel)
             if not item.rtex:
-                item.rtex = rg.rl.load_render_texture(*screensize)
+                item.rtex = rt.acquire_rt(*screensize)
             if not item.ftex:
-                item.ftex = rg.rl.load_render_texture(*screensize)
+                item.ftex = rt.acquire_rt(*screensize)
             rl.end_mode_3d()
             mode_3d_tracker -= 1
             rl.begin_texture_mode(item.rtex)
@@ -2193,8 +2197,6 @@ else:
         
         audio_depths = []
         audnames = []
-        
-        rt = time.perf_counter
         
         ii = 0
         for l in sortedLayers:
