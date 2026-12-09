@@ -254,6 +254,12 @@ def processCFG():
         page_vars["cfgsuccess"] = False
 
 def buildconfigmap():
+    global apage
+    with open("servers.json", "r") as f:
+        personality = json.loads(f.read())[0]
+    if personality not in ["Perris", "Texarkana"]:
+        apage = "setup4A_un"
+        return
     try:
         cj = r.get("https://archive.lewolfyt.cc/configs.json").json()
         keys = sorted(list(cj.keys()), key=lambda x : config_name_map[x])
@@ -287,6 +293,8 @@ def buildconfigmap():
                 {"type": "page", "destination": "setup4"}
             ]
         }
+    
+    apage = "setup4A"
 
 def serverchange(sv):
     servers = [["PerrisLive"], ["FlatRockLive"], ["WxScanLive"], ["WattLive"]]
@@ -294,6 +302,7 @@ def serverchange(sv):
     serversel = [f"https://archive.lewolfyt.cc/{i}/" for i in servers[sv]]
     with open(os.path.join(mypath, "servers.json"), "r") as f:
         last_brand = json.loads(f.read())[0]
+    page_vars["oldbrand"] = last_brand
     with open(os.path.join(mypath, "servers.json"), "w") as f:
         f.write(json.dumps([brands[sv]]+serversel, indent=4))
     
@@ -307,7 +316,7 @@ def serverchange(sv):
     page_vars["playmanalt"] = os.path.exists(os.path.join(mypath, "domesticpy", "conf", "playman"+brands[sv]+".py"))
     page_vars["playman_dest"] = getUniquePath(os.path.join(mypath, "domesticpy", "conf", "playman"+last_brand+".py"))
     page_vars["playman_swap"] = os.path.join(mypath, "domesticpy", "conf", "playman"+brands[sv]+".py")
-    if brands[sv] == "WxScan":
+    if (brands[sv] == "WxScan") or (last_brand == "WxScan"):
         page_vars["playman_swap"] = None
 
 def move_ass():
@@ -344,9 +353,10 @@ def swap_pm():
 serveropts = [pg.image.load(os.path.join(mypath, "setup", f"server{i+1}.png")) for i in range(4)]
 serveracts = []
 i = 0
+brands = ["Perris", "FlatRock", "WxScan", "Watt"]
 for _ in range(4):
     j = i*1
-    serveracts.append({"type": "multi", "actions": [{"type": "func", "func": serverchange, "args": [int(i*1)]}, {"type": "valt", "var": "netalt", "main": "netmove", "alt": "netmove_alt"}]})
+    serveracts.append({"type": "multi", "actions": [{"type": "func", "func": serverchange, "args": [int(i*1)]}, {"type": "var", "key": "newbrand", "val": brands[i]}, {"type": "valt", "var": "netalt", "main": "netmove", "alt": "netmove_alt"}]})
     i += 1
 
 def clearrs():
@@ -524,6 +534,14 @@ def download_essential_data():
         win.blit(pg.transform.smoothscale_by(fn.render(e_log, True, (255, 255, 255)), (0.5, 1)), (0, 5))
         rwin.flip()
         pg.time.wait(100)
+
+def loadpm(target):
+    global apage
+    
+    if (page_vars["newbrand"] == "WxScan") or (page_vars["oldbrand"] == "WxScan"):
+        apage = "main"
+    else:
+        apage = target
 
 pagemap = {
     "init": {
@@ -729,8 +747,20 @@ pagemap = {
         "title": "Configuration Repository",
         "desc": "Loading...",
         "actions": [
-            {"type": "func", "func": buildconfigmap},
-            {"type": "page", "destination": "setup4A"}
+            {"type": "func", "func": buildconfigmap}
+        ]
+    },
+    "setup4A_un": {
+        "type": "textpage",
+        "title": "Unsupported Package",
+        "desc": "The configuration respository currently does not support the selected package. You can still load a config from a file.",
+        "options": [
+            "Load from file",
+            "Back"
+        ],
+        "actions": [
+            {"type": "page", "destination": "setup4Bwarn"},
+            {"type": "alt", "setup": "setup4skip", "main": "main"}
         ]
     },
     "setup4Aset": {
@@ -963,6 +993,22 @@ pagemap = {
         ]
     },
     "playmanmove": {
+        "type": "autopage",
+        "title": "Playman Config",
+        "desc": "Loading...",
+        "actions": [
+            {"type": "func", "func": (lambda : loadpm("playmanmoveL"))}
+        ]
+    },
+    "playmanmove_alt": {
+        "type": "autopage",
+        "title": "Playman Config",
+        "desc": "Loading...",
+        "actions": [
+            {"type": "func", "func": (lambda : loadpm("playmanmove_altL"))}
+        ]
+    },
+    "playmanmoveL": {
         "type": "textpage",
         "title": "Playman Config",
         "desc": "What would you like to do with the playman config file? (This manages things like slide names and internal playlists)",
@@ -972,7 +1018,7 @@ pagemap = {
             {"type": "multi", "actions": [{"type": "page", "destination": "main"}]}
         ]
     },
-    "playmanmove_alt": {
+    "playmanmove_altL": {
         "type": "textpage",
         "title": "Asset Folder",
         "desc": "You already have a copy of the correct playman config for this package. What would you like to do with your current playman config?",
@@ -1265,6 +1311,8 @@ while running:
                 if page["type"] == "richpage" and page["optiontypes"][sel] == "text":
                     if len(page["options"][sel][1]) > 0:
                         page["options"][sel][1] = page["options"][sel][1][:-1]
+            elif event.key == pg.K_m:
+                bgm.set_volume(0.75-bgm.get_volume())
             else:
                 if page["type"] == "richpage" and page["optiontypes"][sel] == "text":
                     if event.unicode.isprintable():
