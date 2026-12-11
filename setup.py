@@ -1010,7 +1010,7 @@ pagemap = {
     },
     "playmanmoveL": {
         "type": "textpage",
-        "title": "Playman Config",
+        "title": "Playman Configuration",
         "desc": "What would you like to do with the playman config file? (This manages things like slide names and internal playlists)",
         "options": ["Move current and download new (recommended)", "Keep current"],
         "actions": [
@@ -1020,7 +1020,7 @@ pagemap = {
     },
     "playmanmove_altL": {
         "type": "textpage",
-        "title": "Asset Folder",
+        "title": "Playman Configuration",
         "desc": "You already have a copy of the correct playman config for this package. What would you like to do with your current playman config?",
         "options": ["Swap (recommended)", "Store current, manually add new", "Keep current"],
         "actions": [

@@ -181,7 +181,8 @@ else:
         "If the graphics are broken, blow into it and try again.",
         "Who said you needed that Thunderstorm card?",
         "I'll bet you're not using FreeBSD.",
-        "Does not support pord temperatures."
+        "Does not support pord temperatures.",
+        "You're a *Star* engineer"
     ]
 
     fortune = random.choice(splashes)
@@ -1160,6 +1161,8 @@ else:
         if clipoverride:
             qxbase = clipoverride[0]
             qybase = clipoverride[1]
+            clipx = qxbase+0
+            clipy = qybase+0
         qqx = qqx+off[0]+x_offset
         qqy = qqy+off[1]
         
@@ -1185,6 +1188,8 @@ else:
         if clipoverride:
             wbase = clipoverride[2]
             hbase = clipoverride[3]
+            clipw = wbase+0
+            cliph = hbase+0
         
         if drawlevel == 0:
             wbase *= activedrawlayer[10]
