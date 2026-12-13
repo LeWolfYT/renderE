@@ -350,7 +350,7 @@ def swap_pm():
         if page_vars["playman_swap"]:
             sh.move(page_vars["playman_swap"], pp)
 
-serveropts = [pg.image.load(os.path.join(mypath, "setup", f"server{i+1}.png")) for i in range(4)]
+serveropts = [pg.image.load(os.path.join(mypath, "setup", f"server{i+1}.png")) for i in range(4)] + [pg.image.load(os.path.join(mypath, "setup", f"cancel.png"))]
 serveracts = []
 i = 0
 brands = ["Perris", "FlatRock", "WxScan", "Watt"]
@@ -358,6 +358,7 @@ for _ in range(4):
     j = i*1
     serveracts.append({"type": "multi", "actions": [{"type": "func", "func": serverchange, "args": [int(i*1)]}, {"type": "var", "key": "newbrand", "val": brands[i]}, {"type": "valt", "var": "netalt", "main": "netmove", "alt": "netmove_alt"}]})
     i += 1
+serveracts.append({"type": "page", "destination": "main"})
 
 def clearrs():
     try:
@@ -429,60 +430,62 @@ def save_crawls():
     crawldata.crawls = crawls
     dsm.set("Config.0.Ldl_LASCrawl", crawldata, 0)
 
-def load_crawls(reload=False):
-    global crawls
-    global crawldata
-    if not reload:
-        import twc.dsmarshal as dsm
-        crawldata = dsm.defaultedConfigGet("Ldl_LASCrawl", [])
-        crawls = [list(c) for c in crawldata.crawls]
-    pagemap["crawl"] = {
-        "type": "textpage",
-        "title": "RCMT Crawl Editor",
-        "desc": "Choose the crawl you would like to modify",
-        "options": ["Back"] + [c[3] for c in crawls] + ["Create New", "Save"],
-        "actions": [{"type": "page", "destination": "rcmt"}] + [{"type": "page", "destination": f"crawl{i}"} for i in range(len(crawls))] + [{"type": "page", "destination": "newcrawl"}, {"type": "func", "func": save_crawls}]
-    }
-    for i, c in enumerate(crawls):
-        pagemap[f"crawl{i}"] = {
-            "type": "richpage",
-            "title": "RCMT Crawl Editor",
-            "desc": "Type in a new crawl in the textbox",
-            "options": [
-                [c[3], c[3]],
-                "Delete",
-                "Save",
-                "Back"
-            ],
-            "optiontypes": [
-                "text",
-                "button",
-                "button",
-                "button"
-            ],
-            "actions":[
-                "newcrawl",
-                {"type": "multi", "actions": [
-                    {"type": "var", "key": "mcrawl", "val": i},
-                    {"type": "func", "func": delete_crawl},
-                    {"type": "func", "func": reload_crawls},
-                    {"type": "page", "destination": "crawl"}
-                ]},
-                {"type": "multi", "actions": [
-                    {"type": "var", "key": "mcrawl", "val": i},
-                    {"type": "func", "func": modify_crawl},
-                    {"type": "func", "func": reload_crawls},
-                    {"type": "page", "destination": "crawl"}
-                ]},
-                {"type": "multi", "actions": [
-                    {"type": "func", "func": remove_mcrawl},
-                    {"type": "page", "destination": "crawl"}
-                ]}
-            ]
-        }
+#keeping this here until the new RCMT app is done
 
-def reload_crawls():
-    load_crawls(True)
+# def load_crawls(reload=False):
+#     global crawls
+#     global crawldata
+#     if not reload:
+#         import twc.dsmarshal as dsm
+#         crawldata = dsm.defaultedConfigGet("Ldl_LASCrawl", [])
+#         crawls = [list(c) for c in crawldata.crawls]
+#     pagemap["crawl"] = {
+#         "type": "textpage",
+#         "title": "RCMT Crawl Editor",
+#         "desc": "Choose the crawl you would like to modify",
+#         "options": ["Back"] + [c[3] for c in crawls] + ["Create New", "Save"],
+#         "actions": [{"type": "page", "destination": "rcmt"}] + [{"type": "page", "destination": f"crawl{i}"} for i in range(len(crawls))] + [{"type": "page", "destination": "newcrawl"}, {"type": "func", "func": save_crawls}]
+#     }
+#     for i, c in enumerate(crawls):
+#         pagemap[f"crawl{i}"] = {
+#             "type": "richpage",
+#             "title": "RCMT Crawl Editor",
+#             "desc": "Type in a new crawl in the textbox",
+#             "options": [
+#                 [c[3], c[3]],
+#                 "Delete",
+#                 "Save",
+#                 "Back"
+#             ],
+#             "optiontypes": [
+#                 "text",
+#                 "button",
+#                 "button",
+#                 "button"
+#             ],
+#             "actions":[
+#                 "newcrawl",
+#                 {"type": "multi", "actions": [
+#                     {"type": "var", "key": "mcrawl", "val": i},
+#                     {"type": "func", "func": delete_crawl},
+#                     {"type": "func", "func": reload_crawls},
+#                     {"type": "page", "destination": "crawl"}
+#                 ]},
+#                 {"type": "multi", "actions": [
+#                     {"type": "var", "key": "mcrawl", "val": i},
+#                     {"type": "func", "func": modify_crawl},
+#                     {"type": "func", "func": reload_crawls},
+#                     {"type": "page", "destination": "crawl"}
+#                 ]},
+#                 {"type": "multi", "actions": [
+#                     {"type": "func", "func": remove_mcrawl},
+#                     {"type": "page", "destination": "crawl"}
+#                 ]}
+#             ]
+#         }
+
+# def reload_crawls():
+#     load_crawls(True)
 
 def check_essential_data():
     with open(os.path.join(mypath, "servers.json"), "r") as f:
@@ -873,8 +876,7 @@ pagemap = {
             "Load Configuration",
             "Change package",
             "Download Essential Data",
-            "RCMT",
-            #"Playlist editor",
+            #"RCMT",
             "Clear temporary files",
             "Quit"
         ],
@@ -883,8 +885,7 @@ pagemap = {
             {"type": "page", "destination": "setup4_alt"},
             {"type": "page", "destination": "dataservers"},
             {"type": "page", "destination": "checkessential"},
-            {"type": "page", "destination": "rcmt"},
-            #{"type": "page", "destination": "pedit_load"},
+            #{"type": "page", "destination": "rcmt"},
             {"type": "page", "destination": "cleartemp"},
             {"type": "quit"}
         ]
@@ -916,52 +917,6 @@ pagemap = {
         "actions": [
             {"type": "func", "func": download_essential_data},
             {"type": "page", "destination": "main"}
-        ]
-    },
-    "rcmt": {
-        "type": "textpage",
-        "title": "RenderE Configuration/Management",
-        "desc": "Tools for configuring your STAR",
-        "options": [
-            "Back",
-            "Crawl Editor"
-        ],
-        "actions": [
-            {"type": "page", "destination": "main"},
-            {"type": "page", "destination": "crawl_load"}
-        ]
-    },
-    "crawl_load": {
-        "type": "autopage",
-        "title": "RCMT Crawl Editor",
-        "desc": "Loading...",
-        "actions": [
-            {"type": "func", "func": load_crawls},
-            {"type": "page", "destination": "crawl"}
-        ]
-    },
-    "newcrawl": {
-        "type": "richpage",
-        "title": "RCMT Crawl Editor",
-        "desc": "Type in a new crawl in the textbox",
-        "options": [
-            ["Example Text", "Example Text"],
-            "Add",
-            "Back"
-        ],
-        "optiontypes": [
-            "text",
-            "button",
-            "button"
-        ],
-        "actions":[
-            "newcrawl",
-            {"type": "multi", "actions": [
-                {"type": "func", "func": add_crawl},
-                {"type": "func", "func": reload_crawls},
-                {"type": "page", "destination": "crawl"}
-            ]},
-            {"type": "page", "destination": "crawl"}
         ]
     },
     "dataservers": {
@@ -1027,15 +982,6 @@ pagemap = {
             {"type": "multi", "actions": [{"type": "func", "func": swap_pm}, {"type": "page", "destination": "main"}]},
             {"type": "multi", "actions": [{"type": "func", "func": move_pm}, {"type": "page", "destination": "main"}]},
             {"type": "multi", "actions": [{"type": "page", "destination": "main"}]}
-        ]
-    },
-    "pedit_load": {
-        "type": "autopage",
-        "title": "Custom Playlists",
-        "desc": "Loading...",
-        "actions": [
-            {"type": "func", "func": load_play},
-            {"type": "page", "destination": "pedit_menu"}
         ]
     },
     "cleartemp": {
