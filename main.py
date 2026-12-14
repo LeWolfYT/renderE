@@ -1,4 +1,7 @@
 import sys
+
+TEXT_PROC_PER_FRAME = 10 #lowering this may help with load performance issues to not hammer your GPU, but beware! low numbers may cause weird, broken-ish loads or poor stability.
+
 if __name__ != "__main__":
     print("ggwp")
     import tscard
@@ -1861,7 +1864,7 @@ else:
                     item.rtex = None
                     item.process()
             if item.rtex is None:
-                rg.text_queue.put_nowait(item)
+                rg.text_queue.put_nowait(item) #may need to be removed for performance reasons! i'm not sure if this redundancy check is needed, since every method of adding text items already puts it in the queue.
         elif isinstance(item, RichText):
             for i in item.items:
                 draw_item(i, {"off": item._position})
@@ -2147,7 +2150,7 @@ else:
         ee += 1
         rl.begin_drawing()
         #let's look at the text queue
-        while True:
+        for _ in range(TEXT_PROC_PER_FRAME): #load a limited number in a frame, to not totally hammer the GPU. that's still 300 text objects per frame
             try:
                 item = rg.text_queue.get_nowait()
             except:
@@ -2177,11 +2180,13 @@ else:
             )
             rtw = abs(x_max-x_min)
             rth = abs(y_max-y_min)
-            item.rtex = rl.load_render_texture(rtw, rth)
+            
             item.text_bounds = (rtw, rth)
             item._size = (rtw, rth)
             item.draw_off = (x_min, y_min)
             item.top_offset = top_o
+            
+            item.rtex = rl.load_render_texture(rtw, rth)
             rl.begin_texture_mode(item.rtex)
             rl.rl_set_blend_mode(rl.BlendMode.BLEND_ALPHA_PREMULTIPLY)
             rl.clear_background(rl.BLANK)
