@@ -3,41 +3,41 @@ Log.info('scmt config started')
 
 d = twc.Data()
 d.prodPrefix = 'Local'
-d.childPrefixes = ['AdCrawl']
+d.childPrefixes = ['AdCrawl', 'BackgroundMusic']
 d.units = 'seconds'
 d.loadHeuristic = 'loadPriority_v1'
 d.overHeuristic = 'overPriority_v1'
 d.underHeuristic = 'underPriority_v1'
 # FLAVOR V FS LOT8
 d.playlist=[
-('WelcomeFS',              0,  3,  3,  3, 1,  3, 0, ['adcrawl1']),
-('SevereAlertFS',          0,  8,  8,  6, 1,  5, 0, ['adcrawl1']),
-('NowFS',                  0,  8, 90,  6, 1, 10, 0, ['adcrawl1']),
-('RegionalRadarFS',        0,  8,  8,  8, 4, 20, 0, ['adcrawl1']),
-('MetroRadarFS',           0, 8, 12,  8, 4, 30, 0, ['adcrawl1']),
-('TodayFS',                0, 10, 90,  8, 1, 40, 0, ['adcrawl1']),
-('TonightFS',              0, 10, 90,  8, 1, 70, 0, ['adcrawl1']),
-('TomorrowFS',             0, 10, 12,  8, 1, 72, 0, ['adcrawl1']),
-('TomorrowNightFS',        0, 10, 10,  8, 1, 75, 0, ['adcrawl1']),
-('7DayForecastFS',         0, 12, 14, 10, 1, 50, 0, ['adcrawl1']),
-('OutroFS',                0,  2,  2,  2, 1, 41, 0, ['adcrawl1']),
+('WelcomeFS',              0,  3,  3,  3, 1,  3, 0, ['adcrawl1', 'bkgMusic1']),
+('SevereAlertFS',          0,  8,  8,  6, 1,  5, 0, ['adcrawl1', 'bkgMusic1']),
+('NowFS',                  0,  8, 90,  6, 1, 10, 0, ['adcrawl1', 'bkgMusic1']),
+('RegionalRadarFS',        0,  8,  8,  8, 4, 20, 0, ['adcrawl1', 'bkgMusic1']),
+('MetroRadarFS',           0, 8, 12,  8, 4, 30, 0, ['adcrawl1', 'bkgMusic1']),
+('TodayFS',                0, 10, 90,  8, 1, 40, 0, ['adcrawl1', 'bkgMusic1']),
+('TonightFS',              0, 10, 90,  8, 1, 70, 0, ['adcrawl1', 'bkgMusic1']),
+('TomorrowFS',             0, 10, 12,  8, 1, 72, 0, ['adcrawl1', 'bkgMusic1']),
+('TomorrowNightFS',        0, 10, 10,  8, 1, 75, 0, ['adcrawl1', 'bkgMusic1']),
+('7DayForecastFS',         0, 12, 14, 10, 1, 50, 0, ['adcrawl1', 'bkgMusic1']),
+('OutroFS',                0,  2,  2,  2, 1, 41, 0, ['adcrawl1', 'bkgMusic1']),
 ]
-dsm.set('Config.1.Playlist.K', d, 0)
+dsm.set('Config.1.Playlist.V', d, 0)
 
 d = twc.Data()
 d.prodPrefix = 'Local'
-d.childPrefixes = ['AdCrawl']
+d.childPrefixes = ['AdCrawl', 'BackgroundMusic']
 d.units = 'seconds'
 d.loadHeuristic = 'loadPriority_v1'
 d.overHeuristic = 'overPriority_v1'
 d.underHeuristic = 'underPriority_v1'
 # FLAVOR V FS LOT8
 d.playlist=[
-('WelcomeFS',              0,  5,  5,  5, 1,  2, 0, ['adcrawl1']),
-('NowFS',                  0,  8, 90,  5, 1, 10, 0, ['adcrawl1']),
-('HourlyForecastFS',       0, 10, 12,  8, 1, 80, 0, ['adcrawl1']),
-('SummaryFS',      0, 12, 12,  8, 1, 50, 0, ['adcrawl1']),
-('OutroFS',                0,  2,  2,  2, 1,  1, 0, ['adcrawl1']),
+('WelcomeFS',              0,  5,  5,  5, 1,  2, 0, ['adcrawl1', 'bkgMusic1']),
+('NowFS',                  0,  8, 90,  5, 1, 10, 0, ['adcrawl1', 'bkgMusic1']),
+('HourlyForecastFS',       0, 10, 12,  8, 1, 80, 0, ['adcrawl1', 'bkgMusic1']),
+('SummaryFS',              0, 12, 12,  8, 1, 50, 0, ['adcrawl1', 'bkgMusic1']),
+('OutroFS',                0,  2,  2,  2, 1,  1, 0, ['adcrawl1', 'bkgMusic1']),
 ]
 dsm.set('Config.1.Playlist.ABC', d, 0)
 
