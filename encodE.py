@@ -10,6 +10,7 @@ import json
 import argparse
 import threading as th
 import re
+import nethandler
 
 doonly = False
 only = ""
@@ -28,7 +29,7 @@ args = parser.parse_args()
 nosensor = args.nosensor
 notraffic = args.notraffic
 nb = args.nobulletins
-wxs = args.weatherscan
+wxs = args.weatherscan or nethandler.personality == "Watt"
 calm = args.calm
 auto = args.automatic
 
@@ -762,7 +763,7 @@ if (not doonly or only == "bulletin") and only != "clearbulletin" and not nb:
 
 from datetime import datetime
 
-if (not doonly or only == "traffic") and tomtom_key and not wxs and not notraffic:
+if (not doonly or only == "traffic") and tomtom_key and ((not wxs) or nethandler.personality == "Watt") and not notraffic:
     def gettraffic():
         print("starting traffic")
         incidents = {}
@@ -840,7 +841,7 @@ if (not doonly or only == "traffic") and tomtom_key and not wxs and not notraffi
             finalincidents += 1
         dsm.set(f"incidents.{metroid}", twccommon.Data(count=finalincidents, rev=0), expiretime)
 
-if (not doonly or only == "headlines") and not (nb or wxs):
+if (not doonly or only == "headlines") and not (nb or (wxs and not nethandler.personality == "Watt")):
     def getheadlines():
         try:
             print("getting headlines for", headlinecounty)
@@ -950,10 +951,10 @@ def encode():
             for g in headline_groups:
                 dsm.set("bulletin.%s.%d" % (c, g), [], time.time())
     
-    if (not doonly or only == "traffic") and tomtom_key and not wxs and not notraffic:
+    if (not doonly or only == "traffic") and tomtom_key and ((not wxs) or nethandler.personality == "Watt") and not notraffic:
         threads.append(th.Thread(target=gettraffic))
     
-    if (not doonly or only == "headlines") and only != "clearbulletin" and not (nb or wxs):
+    if (not doonly or only == "headlines") and only != "clearbulletin" and not (nb or (wxs and not nethandler.personality == "Watt")):
         threads.append(th.Thread(target=getheadlines))
     
     if calm:
